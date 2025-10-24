@@ -4,8 +4,9 @@ const path = require("path");
 const terser = require("terser");
 
 const filesInOrder = [
-  "js/calcul.js",
   "js/glob.js",
+  "js/calcul.js",
+  "js/color.js",
   "js/mouse.js",
   "js/avatar.js",
   "js/avatars.js",
@@ -17,6 +18,7 @@ const filesInOrder = [
   "js/save.js",
   "js/utils.js",
   "js/animation.js",
+  "js/dialog.js",
   "js/event.js",
   "js/tests.js"
 ];

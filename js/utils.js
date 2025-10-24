@@ -49,13 +49,13 @@ function isFormulaValid(formula) {
     let s = String(formula).trim();
 
     // Vérifier caractères autorisés
-    if (/[^0-9+\-*/()., HSLADszcxyvra]/i.test(s)) {
+    if (/[^0-9+\-*/()., HSLADszcxyvran]/i.test(s)) {
       return false;
     }
 
     // Interdire collages nombre/symbole
-    if (/\d+(H|S|L|A|D|sz|cx|cy|vx|vy|ax|ay|v|r|x|y|z|a)/i.test(s)) return false;
-    if (/(H|S|L|A|D|sz|cx|cy|vx|vy|ax|ay|v|r|x|y|z|a)\d+/i.test(s)) return false;
+    if (/\d+(H|S|L|A|D|sz|cx|cy|vx|vy|ax|ay|v|r|x|y|z|a|n)/i.test(s)) return false;
+    if (/(H|S|L|A|D|sz|cx|cy|vx|vy|ax|ay|v|r|x|y|z|a|n)\d+/i.test(s)) return false;
 
     // Parenthèses équilibrées
     let bal = 0;
@@ -67,8 +67,8 @@ function isFormulaValid(formula) {
     if (bal !== 0) return false;
 
     // Essayer un eval de test sécurisé
-    const testEnv = { H: 1, S: 1, L: 1, A: 1, D: 1, sz: 1, cx: 1, cy: 1, vx: 1, vy: 1, ax: 1, ay: 1, v: 1, r: 1, x: 1, y: 1, z: 1, a: 1 };
-    const expr = s.replace(/\b(H|S|L|A|D|sz|cx|cy|vx|vy|ax|ay|v|r|x|y|z|a)\b/g, m => testEnv[m]);
+    const testEnv = { H: 1, S: 1, L: 1, A: 1, D: 1, sz: 1, cx: 1, cy: 1, vx: 1, vy: 1, ax: 1, ay: 1, v: 1, r: 1, x: 1, y: 1, z: 1, a: 1, n: 1 };
+    const expr = s.replace(/\b(H|S|L|A|D|sz|cx|cy|vx|vy|ax|ay|v|r|x|y|z|a|n)\b/g, m => testEnv[m]);
     // eslint-disable-next-line no-new-func
     const val = Function('"use strict";return (' + expr + ')')();
     return Number.isFinite(val);
@@ -208,6 +208,7 @@ function replacesInFormuleColor(colorElem) {
     { type: 'word', from: 'a', to: '100*this.accel' },
     { type: 'word', from: 'r', to: 'this.r()' },
     { type: 'word', from: 'z', to: '360*z()' },
+    { type: 'word', from: 'n', to: 'this.n_avatars' },
 
     // x / y : uniquement si ce ne sont PAS des accès membres (pas précédés de '.')
     // et en tant que mots entiers pour éviter 'cx', 'vx', etc.
@@ -294,7 +295,7 @@ function glo_params(style = 'gravity') {
 
   Object.entries(params).forEach(([key, val]) => {
     activeGlo.params[key] = val;
-    var ctrl = getById(key);
+    let ctrl = getById(key);
     if (val > ctrl.max) { ctrl.max = val; }
     ctrl.value = val;
   });
@@ -491,8 +492,8 @@ function getRandomPointInCircle(coeff, byMod = activeGlo.modifiers.length ? acti
  * @memberof module:utils
  */
 function keepBreak(func, param = null) {
-  var simple_pause = activeGlo.break;
-  var total_pause = activeGlo.totalBreak;
+  let simple_pause = activeGlo.break;
+  let total_pause = activeGlo.totalBreak;
   if (simple_pause) { activeGlo.break = false; }
   if (total_pause) { activeGlo.totalBreak = false; }
   func(param);
@@ -560,7 +561,7 @@ function replaceAvOnEllipse(ctrl) {
  * @memberof module:utils
  */
 function reg(f) {
-  for (var prop in f) {
+  for (let prop in f) {
     f[prop] = f[prop].toString();
     f[prop] = f[prop].replace(/\s/g, "");
     f[prop] = f[prop].replace(/cxdy|cydx/g, "cos(x/y)");

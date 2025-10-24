@@ -25,7 +25,7 @@ function params_interface(onLoad = true, objParam = activeGlo.params){
  * @memberof module:ui
  */
 function param_ctrl(val, id_ctrl, onLoad = true){
-  var ctrl = getById(id_ctrl);
+  let ctrl = getById(id_ctrl);
   if(ctrl){
     ctrl.value = val;
     if(onLoad){ ctrl.dataset.startValue = val; }
@@ -417,6 +417,9 @@ function drawLogo(mod, style, angle = 0){
         strokeOnCanvas(ctxStructure, function(){ctxStructure.cross(doublePos, size/2);});
       }
       break;
+    case 'attractor-gpu':
+      strokeOnCanvas(ctxStructure, function(){ctxStructure.cross(point, size/2);});
+      break;
     case 'spiralor':
       ctxStructure.spiral({x: mod.x, y: mod.y}, 10, 2.5);
       break;
@@ -627,7 +630,9 @@ function switchAutoBg(){
  */
 function switchPersist(){
   activeGlo.clear = !activeGlo.clear;
-  window.dispatchEvent(new KeyboardEvent('keydown',  {'key':'²', 'ctrlKey' : false, 'altKey' : false}));
+  if(activeGlo.clear){ clear(); }
+  clear();
+  //window.dispatchEvent(new KeyboardEvent('keydown',  {'key':'²', 'ctrlKey' : false, 'altKey' : false}));
   window.dispatchEvent(new KeyboardEvent('keydown',  {'key':'F2', 'ctrlKey' : false, 'altKey' : false}));
   document.getElementById('switchPersistButton').textContent = !activeGlo.clear ? '✍️' : '🖐️';
 }
@@ -936,7 +941,7 @@ function defineCenter(byMouse = true, define = false){
  * @memberof module:glo
  */
 function alea_params(avatar = false){
-  for(var param in activeGlo.params){
+  for(let param in activeGlo.params){
     if(activeGlo.alea[param]){
       let ctrl = getById(param);
 
@@ -976,7 +981,7 @@ function alea_params(avatar = false){
  * @memberof module:glo
  */
 function one_alea_param(playInput = true){
-  for(var param in activeGlo.params_alea){
+  for(let param in activeGlo.params_alea){
     if(activeGlo.params_alea[param]){
       let ctrl = getById(param);
 

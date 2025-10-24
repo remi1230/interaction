@@ -54,10 +54,10 @@ function modsSymToCenter(sym = 'vhAxe'){
     }
     else{
       newMod.x = p.x;
-      var newMod2 = deepCopy(mod, 'modifiers');
+      let newMod2 = deepCopy(mod, 'modifiers');
       newMod2.select = false;
       newMod2.y = p.y;
-      var newMod3 = deepCopy(mod, 'modifiers');
+      let newMod3 = deepCopy(mod, 'modifiers');
       newMod3.select = false;
       newMod3.x = p.x;
       newMod3.y = p.y;
@@ -298,6 +298,8 @@ function pos_modifier(type = 'attractor', pos = mouse, inv = activeGlo.positiveF
 */
 function makeModifierFunction(modifierType){
   switch (modifierType) {
+    case 'attractor-gpu':
+      return function(){ this.type = 'attractor-gpu'; };
     case 'attractor':
       return function(av){
         if(this.params.mods_formule != '0'){ modsFormule(this, av); }

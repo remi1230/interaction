@@ -99,7 +99,10 @@ class Avatar {
     return fn(...args);
   };
 
-
+  /**
+   * @description Positionne l'avatar au centre du canvas
+   */
+  posToCenter() { const center = canvas.getCenter(); this.x = center.x; this.y = center.y; }
 
   /**
    * @description Renvoie la limite en x pour la collision avec les bords
@@ -393,7 +396,7 @@ class Avatar {
         break;
     }
 
-    var stroke = objGlo.stroke;
+    let stroke = objGlo.stroke;
     if (objGlo.alea_stroke) { stroke = rnd() < 0.5 ? true : false; }
     if (objGlo.strokeAndFill) {
       ctx.strokeStyle = this.strokeStyle;
@@ -600,7 +603,7 @@ class Avatar {
     let y = this.y;
     let size = activeGlo.far_rebound ? -this.size * 2 : this.size;
 
-    var is_inv = false;
+    let is_inv = false;
 
     let lim_x = this.lim_x();
     let lim_y = this.lim_y();
@@ -829,7 +832,7 @@ class Avatar {
         point = this.origin;
       }
       else {
-        point = getRandomPointInCircle(activeGlo.params.avToOriginOffset / 10, false, this.origin, false);
+        point = getRandomPointInCircle(activeGlo.params.avToOriginOffset / 25, false, this.origin, false);
       }
     }
 
@@ -1352,7 +1355,7 @@ class Avatar {
     if (typeof (this.avToSpiral) == 'undefined') {
       this.avToSpiral = this.nears[getRandomIntInclusive(0, this.nears.length - 1, true)];
     }
-    var avToSpiral = this.avToSpiral;
+    let avToSpiral = this.avToSpiral;
 
     if (typeof (avToSpiral) != 'undefined') {
       avToSpiral.avToSpiral = this;
@@ -1397,7 +1400,7 @@ class Avatar {
     let dist_tail = 0;
     let avLastLength = this.lasts.length;
     if (avLastLength > 1) {
-      for (var i = 1; i < avLastLength; i++) {
+      for (let i = 1; i < avLastLength; i++) {
         dist_tail += hypo(this.lasts[i].x - this.lasts[i - 1].x, this.lasts[i].y - this.lasts[i - 1].y);
       }
     }
@@ -1520,7 +1523,7 @@ class Avatar {
   }
 
   colorByNum(coeff) {
-    return avatars.length * this.n_avatars * coeff / 360;
+    return this.n_avatars * coeff;
   }
 
   /**
@@ -1819,8 +1822,14 @@ class Avatar {
       }
     }
 
+    //const oklchFill   = this.hslaToOklch(roundMove, sat ? sat : 0, tint, a);
+    //const oklchStroke = this.hslaToOklch(roundMove + cdStroke, satStroke, tint_stroke, a);
+
+    //this.strokeStyle = oklchStroke;
+    //this.fillStyle   = oklchFill;
+
     this.strokeStyle = `oklch(${avatarColor.strokeStyle.light + '%'} ${avatarColor.strokeStyle.saturation} ${avatarColor.strokeStyle.hue} / ${avatarColor.strokeStyle.alpha})`;
-    this.fillStyle = `oklch(${avatarColor.fillStyle.light + '%'} ${avatarColor.fillStyle.saturation} ${avatarColor.fillStyle.hue} / ${avatarColor.fillStyle.alpha})`;
+    this.fillStyle   = `oklch(${avatarColor.fillStyle.light + '%'} ${avatarColor.fillStyle.saturation} ${avatarColor.fillStyle.hue} / ${avatarColor.fillStyle.alpha})`;
 
     this.hsl = { h: move, s: sat, l: tint, a: a, p: 1 };
     this.hslStroke = { h: move + cdStroke, s: satStroke, l: tint_stroke, a: a, p: 1 };

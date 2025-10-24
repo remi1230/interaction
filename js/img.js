@@ -16,8 +16,8 @@
  * @memberof img
  */
 function updImage(func, simple = true, clear = false) {
-  var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  var data = simple ? imageData.data : arrColors(imageData.data);
+  let imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  let data = simple ? imageData.data : arrColors(imageData.data);
 
   if (typeof (func) == 'function') { func(data); }
 
@@ -28,7 +28,7 @@ function updImage(func, simple = true, clear = false) {
   ctx.putImageData(imageData, 0, 0);
 }
 function simpleUpdImage(ctxVar, func, arg) {
-  var imageData = ctxVar.getImageData(0, 0, canvas.width, canvas.height);
+  let imageData = ctxVar.getImageData(0, 0, canvas.width, canvas.height);
 
   if (typeof (func) == 'function') { func(arg); }
 
@@ -59,13 +59,13 @@ function updateTint(ctrl, col = 'all') {
   let last_val = ctrl.dataset.last_value;
   let val = ctrl.value;
 
-  var upd_val = 1;
+  let upd_val = 1;
   upd_val = val - last_val > 0 ? upd_val = val - last_val + 1 : upd_val = 1 / (last_val - val + 1);
 
   switch (col) {
     case 'all':
       updImage(data => {
-        for (var i = 0; i < data.length; i += 4) {
+        for (let i = 0; i < data.length; i += 4) {
           if (data[i] != 0 || data[i + 1] != 0 || data[i + 2] != 0) {
             let hsla = RGBAToHSLA(data[i], data[i + 1], data[i + 2], data[i + 3]);
             hsla.l *= upd_val;
@@ -80,27 +80,27 @@ function updateTint(ctrl, col = 'all') {
       break;
     case 'r':
       updImage(data => {
-        for (var i = 0; i < data.length; i += 4) { data[i] *= upd_val; }
+        for (let i = 0; i < data.length; i += 4) { data[i] *= upd_val; }
       });
       break;
     case 'g':
       updImage(data => {
-        for (var i = 0; i < data.length; i += 4) { data[i + 1] *= upd_val; }
+        for (let i = 0; i < data.length; i += 4) { data[i + 1] *= upd_val; }
       });
       break;
     case 'b':
       updImage(data => {
-        for (var i = 0; i < data.length; i += 4) { data[i + 2] *= upd_val; }
+        for (let i = 0; i < data.length; i += 4) { data[i + 2] *= upd_val; }
       });
       break;
     case 'a':
       updImage(data => {
-        for (var i = 0; i < data.length; i += 4) { data[i + 3] *= upd_val; if (data[i + 3] > 255) { data[i + 3] = 255; } }
+        for (let i = 0; i < data.length; i += 4) { data[i + 3] *= upd_val; if (data[i + 3] > 255) { data[i + 3] = 255; } }
       });
       break;
     case 'a_max':
       updImage(data => {
-        for (var i = 0; i < data.length; i += 4) {
+        for (let i = 0; i < data.length; i += 4) {
           if (data[i + 3] > val * 255) { data[i + 3] = val * 255; }
         }
       });
@@ -119,11 +119,11 @@ function updateSaturation(ctrl) {
   let last_val = ctrl.dataset.last_value;
   let val = ctrl.value;
 
-  var upd_val = 1;
+  let upd_val = 1;
   upd_val = val - last_val > 0 ? upd_val = val - last_val + 1 : upd_val = 1 / (last_val - val + 1);
 
   updImage(data => {
-    for (var i = 0; i < data.length; i += 4) {
+    for (let i = 0; i < data.length; i += 4) {
       if (data[i] != 0 || data[i + 1] != 0 || data[i + 2] != 0) {
         let hsla = RGBAToHSLA(data[i], data[i + 1], data[i + 2], data[i + 3]);
         hsla.s *= upd_val;
@@ -152,7 +152,7 @@ function ColorOffsetImg(ctrl) {
   activeGlo.testDone = false;
 
   updImage(data => {
-    for (var i = 0; i < data.length; i += 4) {
+    for (let i = 0; i < data.length; i += 4) {
       if (data[i] != 0 || data[i + 1] != 0 || data[i + 2] != 0) {
         let hsla = RGBAToHSLA(data[i], data[i + 1], data[i + 2], data[i + 3]);
         hsla.h = cyclicNumber(hsla.h + upd_val, 360);
@@ -179,7 +179,7 @@ function greyColor(ctrl) {
   let dir = val - last_val > 0 ? true : false;
 
   updImage(data => {
-    for (var i = 0; i < data.length; i += 4) {
+    for (let i = 0; i < data.length; i += 4) {
       if (data[i] != 0 || data[i + 1] != 0 || data[i + 2] != 0) {
         let c = dir ?
           data[i] + data[i + 1] + data[i + 2] < 382.5 ? 0.9 : 1.1
@@ -206,7 +206,7 @@ function greyColor(ctrl) {
  */
 function invTint() {
   updImage(data => {
-    for (var i = 0; i < data.length; i += 4) {
+    for (let i = 0; i < data.length; i += 4) {
       if (data[i] != 0 || data[i + 1] != 0 || data[i + 2] != 0) {
         let hsla = RGBAToHSLA(data[i], data[i + 1], data[i + 2], data[i + 3]);
         hsla.l = 100 - hsla.l;
@@ -221,12 +221,137 @@ function invTint() {
 }
 
 /**
+ * Version GPU de updImage avec support des paramètres
+ * @param {string} filterShader Le shader à utiliser (optionnel)
+ * @param {Object} uniforms Paramètres à envoyer au shader (optionnel)
+ */
+function updImageGPU(filterShader = null, uniforms = {}) {
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  
+  // Charger un shader personnalisé si fourni
+  if (filterShader) {
+    processor.loadCustomShader(filterShader);
+  }
+  
+  // Appliquer le filtre GPU avec les paramètres
+  const result = processor.applyFilter(imageData, uniforms);
+  
+  // Remettre sur le canvas original
+  ctx.putImageData(result, 0, 0);
+}
+
+/**
+ * Version GPU de invTint
+ */
+function invTintGPU() {
+  updImageGPU(GPUShaders.invertLuminosity);
+}
+
+/**
+ * @description Rotation d'un canal de couleur
+ * @param {number} offset Décalage (0.0 à 1.0)
+ * @param {string} channel Canal à modifier : 'r', 'g', 'b', ou 'hue'
+ * @memberof module img
+ */
+function colorRotateChannelGPU(ctrl, channel = 'hue') {
+  const channelMap = {
+    'r': 0.0,  // ← Float
+    'red': 0.0,
+    'rouge': 0.0,
+    'g': 1.0,  // ← Float
+    'green': 1.0,
+    'vert': 1.0,
+    'b': 2.0,  // ← Float
+    'blue': 2.0,
+    'bleu': 2.0,
+    'h': 3.0,  // ← Float
+    'hue': 3.0,
+    'teinte': 3.0
+  };
+  
+  const channelIndex = channelMap[channel.toLowerCase()] ?? 3.0;
+  
+  const last_val = ctrl.dataset.last_value;
+  const offset   = parseFloat(ctrl.value) - parseFloat(last_val);
+  updImageGPU(GPUShaders.colorRotateChannel, { 
+    u_offset: offset,
+    u_channel: channelIndex
+  });
+}
+
+/**
+ * @description Applique un filtre de flou sur l'image
+ * @memberof module img
+ */
+function blurGPU() {
+  updImageGPU(GPUShaders.blur);
+}
+
+/**
+ * @description Applique un filtre de flou sur l'image
+ * @memberof module img
+ */
+function ColorOffsetImgGPU(ctrl) {
+  const last_val = ctrl.dataset.last_value;
+  const offset   = parseFloat(ctrl.value) - parseFloat(last_val);
+  updImageGPU(GPUShaders.colorOffset, { u_offset: offset/360.0 });
+}
+
+/**
+ * @description Applique un filtre de flou sur l'image
+ * @memberof module img
+ */
+function sharpGPU(amount = 0.125) {
+  updImageGPU(GPUShaders.sharpen, { u_amount: amount });
+}
+
+/**
+ * @description Applique un filtre noir et blanc
+ * @memberof module img
+ */
+function grayscaleGPU() {
+  updImageGPU(GPUShaders.grayscale);
+}
+
+/**
+ * @description Applique un filtre sépia
+ * @memberof module img
+ */
+function sepiaGPU() {
+  updImageGPU(GPUShaders.sepia);
+}
+
+/**
+ * @description Augmente le contraste
+ * @memberof module img
+ */
+function contrastGPU() {
+  updImageGPU(GPUShaders.contrast);
+}
+
+/**
+ * @description Augmente la saturation
+ * @memberof module img
+ */
+function saturationGPU(value = 1.5) {
+  updImageGPU(GPUShaders.saturation, { u_saturation: parseFloat(value) });
+}
+
+/**
+ * @description Détecte les contours
+ * @memberof module img
+ */
+function edgesGPU() {
+  updImageGPU(GPUShaders.edges);
+}
+
+/**
  * @description Inverse la saturation des pixels de l'image
  * @memberof module img
  */
 function invSaturation() {
   updImage(data => {
-    for (var i = 0; i < data.length; i += 4) {
+    for (let i = 0; i < data.length; i += 4) {
       if (data[i] != 0 || data[i + 1] != 0 || data[i + 2] != 0) {
         let hsla = RGBAToHSLA(data[i], data[i + 1], data[i + 2], data[i + 3]);
         hsla.s = 100 - hsla.s;
@@ -249,12 +374,12 @@ function invSaturation() {
  */
 function rotateColor(x = 0.1, y = 0.1, z = 0.1) {
   updImage(data => {
-    for (var i = 0; i < data.length; i += 4) {
+    for (let i = 0; i < data.length; i += 4) {
       if ((data[i] != 255 || data[i + 1] != 255 || data[i + 2] != 255) && (data[i] != 0 || data[i + 1] != 0 || data[i + 2] != 0)) {
-        var pos = { x: data[i], y: data[i + 1], z: data[i + 2] };
+        let pos = { x: data[i], y: data[i + 1], z: data[i + 2] };
         pos = rotateByMatrix(pos, x, y, z);
 
-        for (var p in pos) { pos[p] = abs(pos[p]); }
+        for (let p in pos) { pos[p] = abs(pos[p]); }
 
         data[i] = parseInt(pos.x);
         data[i + 1] = parseInt(pos.y);
@@ -262,6 +387,17 @@ function rotateColor(x = 0.1, y = 0.1, z = 0.1) {
       }
     }
   });
+}
+
+/**
+ * @description Applique une rotation de couleur à l'image en utilisant le GPU
+ * @param {number} x - L'angle de rotation autour de l'axe X
+ * @param {number} y - L'angle de rotation autour de l'axe Y
+ * @param {number} z - L'angle de rotation autour de l'axe Z
+ * @memberof module img
+ */
+function rotateColorGPU(x = 0.1, y = 0.1, z = 0.1) {
+  updImageGPU(GPUShaders.rotateColors, { u_roll: parseFloat(x), u_pitch: parseFloat(y), u_yaw: parseFloat(z) });
 }
 
 /**
@@ -282,7 +418,7 @@ function rotate_image(angle) {
  */
 function grey_color() {
   updImage(data => {
-    for (var i = 0; i < data.length; i += 4) {
+    for (let i = 0; i < data.length; i += 4) {
       let moy = (data[i] + data[i + 1] + data[i + 2]) / 3;
       data[i] = moy;
       data[i + 1] = moy;
@@ -300,10 +436,10 @@ function updShell(ctrl) {
   let upd_val = calcUpdVal(ctrl);
   let k = 0;
   updImage(data => {
-    for (var i = 0; i < data.length; i += 4) {
+    for (let i = 0; i < data.length; i += 4) {
 
-      var co = abs(cos(upd_val + k)); var si = abs(sin(upd_val + k));
-      var cps = si + co;
+      let co = abs(cos(upd_val + k)); let si = abs(sin(upd_val + k));
+      let cps = si + co;
 
       if (i % 8 == 0) { upd_val = 1 / upd_val; }
 
@@ -529,7 +665,7 @@ function getStyleProperty(classOrId, property) {
  */
 function arrColors(data) {
   arrayColors = []; dataLength = data.length;
-  for (var i = 0; i < dataLength; i += 4) {
+  for (let i = 0; i < dataLength; i += 4) {
     arrayColors.push({ r: data[i], g: data[i + 1], b: data[i + 2], a: data[i + 3] });
   }
   return arrayColors;

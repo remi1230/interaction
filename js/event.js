@@ -458,12 +458,12 @@ input_params.forEach((input) => {
   input.addEventListener('wheel', (e) => {
     if (e.target.classList.contains('input_params')) {
       const currval = parseFloat(e.target.value);
-      const step = parseFloat(e.target.step) * -Math.sign(e.deltaY);
+      const step    = parseFloat(e.target.step) * -Math.sign(e.deltaY);
 
       const newVal = currval + step;
 
-      e.target.dispatchEvent(new Event('input', { bubbles: true }));
       e.target.value = newVal;
+      e.target.dispatchEvent(new Event('input', { bubbles: true }));
     }
   });
 });
@@ -492,7 +492,7 @@ stopWindowEvents.forEach(ctrl => {
  * @param {Object} obj_param - Objet contenant les paramètres contrôlés.
  */
 function aleaOnRightClick(obj_param) {
-  for (var p in obj_param) {
+  for (let p in obj_param) {
     let param = getById(p);
     if (param) {
       /**
@@ -523,7 +523,7 @@ aleaOnRightClick(activeGlo.params);
  * @param {Object} obj_param - Objet contenant les paramètres contrôlés.
  */
 function defineMinOrMax(obj_param) {
-  for (var p in obj_param) {
+  for (let p in obj_param) {
     let param = getById(p);
     if (param) {
       /**
@@ -665,7 +665,7 @@ window.addEventListener("keydown", function (e) {
               break;
             /// b -- Les modifiers ont la couleur sélectionnée avec l'interface -- couleur, modifier ///
             case 'b':
-              activeGlo.oneColor.state = !activeGlo.oneColor.state;
+              switchOneColor('user-choice');
               break;
             /// c -- Créer un cercle d'avatars -- avatar, creation ///
             case 'c':
@@ -720,8 +720,7 @@ window.addEventListener("keydown", function (e) {
               break;
             /// n -- Les avatars sont noirs -- avatar, dessin -- color_black ///
             case 'n':
-              activeGlo.color_black = !activeGlo.color_black;
-              if (activeGlo.color_white) { activeGlo.color_white = false; }
+              switchOneColor('black');
               break;
             /// o -- Avec attraction, les avatars orbitent les uns autour des autres -- attraction, avatar -- orbite ///
             case 'o':
@@ -754,7 +753,7 @@ window.addEventListener("keydown", function (e) {
             case 'u':
               activeGlo.createMod = 'rect';
               if (activeGlo.clearForm) { clear(); }
-              keepBreak(function () { var nb = activeGlo.params.nb; deleteAvatar('all'); activeGlo.params.nb = nb; createAvatar({ form: { name: 'rect' } }); });
+              keepBreak(function () { let nb = activeGlo.params.nb; deleteAvatar('all'); activeGlo.params.nb = nb; createAvatar({ form: { name: 'rect' } }); });
               break;
             /// v -- Couleur selon l'accélération ou la vitesse -- avatar, couleur -- speed_color ///
             case 'v':
@@ -762,8 +761,7 @@ window.addEventListener("keydown", function (e) {
               break;
             /// w -- Les avatars sont blancs -- avatar, dessin -- color_white ///
             case 'w':
-              activeGlo.color_white = !activeGlo.color_white;
-              if (activeGlo.color_black) { activeGlo.color_black = false; }
+              switchOneColor('white');
               break;
             /// x -- Orientation des rebonds -- avatar, attraction -- normalCollid ///
             case 'x':
@@ -785,11 +783,12 @@ window.addEventListener("keydown", function (e) {
             case 'B':
               activeGlo.stopNear = !activeGlo.stopNear;
               break;
-            /// C -- Rendre l'image plus nette -- image, transformation ///
+            /// C -- Poser un cercle d'avatars autour de chaque modifier -- avatar, pose, modifier ///
             case 'C':
-              sharp();
+              if (activeGlo.clearForm) { clear(); }
+              createForm({ form: { name: 'byMod' } });
               break;
-            /// D -- Inverse le sens de la spirale -- modifier, couleur -- inv_spiral ///
+            /// D -- Inverse le sens de la spirale -- modifier -- inv_spiral ///
             case 'D':
               activeGlo.inv_spiral = !activeGlo.inv_spiral;
               break;
@@ -820,6 +819,10 @@ window.addEventListener("keydown", function (e) {
               activeGlo.asyncModify = !activeGlo.asyncModify;
               if (activeGlo.asyncModify) { activeGlo.asyncNumModifier = 0; }
               break;
+            /// K -- Nettoie le canvas -- canvas ///
+            case 'K':
+              clear();
+              break;
             /// L -- Les avatars en suivent d'autres -- avatar -- followAvatar ///
             case 'L':
               activeGlo.followAvatar = !activeGlo.followAvatar;
@@ -836,6 +839,10 @@ window.addEventListener("keydown", function (e) {
             /// O -- Alpha selon la taille des avatars -- avatar, taille -- alphaBySize ///
             case 'O':
               activeGlo.alphaBySize = !activeGlo.alphaBySize;
+              break;
+            /// P -- Positionne les avatars au centre du canvas -- avatar, position ///
+            case 'P':
+              avatarsToCenter();
               break;
             /// Q -- Alpha absolu ou relatif -- avatar, dessin -- alphaAbs ///
             case 'Q':
@@ -998,9 +1005,13 @@ window.addEventListener("keydown", function (e) {
             case '+': case '-':
               keepBreak(scale_avatars, key);
               break;
-            /// _ -- Sauvegarde les modes et paramètres -- divers ///
+            /// _ -- Sauvegarde les modes et les paramètres -- divers ///
             case '_':
               takeShot();
+              break;
+            /// _ -- Détection de contours -- image ///
+            case '=':
+              edgesGPU();
               break;
             /// , -- Une spirale négative tourne dans le sens inverse -- divers -- spiralOnlyInvrot ///
             case ',':
@@ -1073,6 +1084,12 @@ window.addEventListener("keydown", function (e) {
                 let freeTuchsDialog = makeFreeTuchsDialog();
                 freeTuchsDialog.showModal();
               }
+              break;
+            /// Alt e -- Créer un carré vide d'avatars -- avatar, creation ///
+            case 'e':
+              activeGlo.createMod = 'square-empty';
+              if (activeGlo.clearForm) { clear(); }
+              createForm({ form: { name: 'square-empty' } });
               break;
             /// Alt f -- Incline le négativement canvas verticalement -- canvas, transformation ///
             case 'f':

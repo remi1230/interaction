@@ -10,6 +10,10 @@
 
   <!-- <script src="dist/app.min.js" defer></script> -->
 
+  <script src="js/lib/gpu-browser.min.js"></script>
+  <script src="js/gpu-compute.js" defer></script>
+  <script src="js/shaders.js" defer></script>
+  <script src="js/image-filters-gpu.js" defer></script>
   <script src="js/glob.js" defer></script>
   <script src="js/calcul.js" defer></script>
   <script src="js/color.js" defer></script>
@@ -108,7 +112,7 @@
                 <label for="modifierPos">Modifiers type</label>
                 <input type="range" id="modifierPos" name="modifierPos" class='input_params'
                   oninput="updateGlo(this); activeGlo.pos_modifiers = activeGlo.modifierTypes[this.value]; " min="0"
-                  max="11" value="1" step="1" data-labels="modifierTypes">
+                  max="12" value="1" step="1" data-labels="modifierTypes">
               </div>
               <div>
                 <label for="mod_force_upd">Modifiers force update</label>
@@ -125,7 +129,7 @@
               <div>
                 <label for="selModsByType">Select modifiers by type</label>
                 <input type="range" id="selModsByType" name="selModsByType" class='input_params'
-                  oninput="updateGlo(this); modifier_select(false, this); " min="0" max="11" value="0" step="1"
+                  oninput="updateGlo(this); modifier_select(false, this); " min="0" max="12" value="0" step="1"
                   data-labels="selModsByType">
               </div>
               <div>
@@ -445,19 +449,19 @@
               <div>
                 <label for="var_tint_r">Tint image red</label>
                 <input type="range" id="var_tint_r" name="var_tint_r" class='input_params'
-                  oninput="updateTint(this, 'r'); updateGlo(this);" ondblclick="updateScale(this, event)" min="0"
+                  oninput="colorRotateChannelGPU(this, 'r'); updateGlo(this);" ondblclick="updateScale(this, event)" min="0"
                   max="1" value=".5" step=".01">
               </div>
               <div>
                 <label for="var_tint_g">Tint image green</label>
                 <input type="range" id="var_tint_g" name="var_tint_g" class='input_params'
-                  oninput="updateTint(this, 'g'); updateGlo(this);" ondblclick="updateScale(this, event)" min="0"
+                  oninput="colorRotateChannelGPU(this, 'g'); updateGlo(this);" ondblclick="updateScale(this, event)" min="0"
                   max="1" value=".5" step=".01">
               </div>
               <div>
                 <label for="var_tint_b">Tint image blue</label>
                 <input type="range" id="var_tint_b" name="var_tint_b" class='input_params'
-                  oninput="updateTint(this, 'b'); updateGlo(this);" ondblclick="updateScale(this, event)" min="0"
+                  oninput="colorRotateChannelGPU(this, 'b'); updateGlo(this);" ondblclick="updateScale(this, event)" min="0"
                   max="1" value=".5" step=".01">
               </div>
               <div>
@@ -475,25 +479,25 @@
               <div>
                 <label for="color_angle">Color angle img</label>
                 <input type="range" id="color_angle" name="color_angle" class='input_params radUnit'
-                  oninput="ColorOffsetImg(this); updateGlo(this); " ondblclick="updateScale(this, event)" min="0"
+                  oninput="ColorOffsetImgGPU(this); updateGlo(this); " ondblclick="updateScale(this, event)" min="0"
                   max="360" value="0" step="1">
               </div>
               <div>
                 <label for="rotColorX">Rot color X</label>
                 <input type="range" id="rotColorX" name="rotColorX" class='input_params'
-                  oninput="rotateColor(0.1,0.1,0.05); " ondblclick="updateScale(this, event)" min="0" max="1" value=".5"
+                  oninput="rotateColorGPU(Math.random()*0.01,Math.random()*0.01,Math.random()*0.01); " ondblclick="updateScale(this, event)" min="0" max="1" value=".5"
                   step=".01">
               </div>
               <div>
                 <label for="rotColorY">Rot color Y</label>
                 <input type="range" id="rotColorY" name="rotColorY" class='input_params'
-                  oninput="rotateColor(0.05,0.1,0.1); " ondblclick="updateScale(this, event)" min="0" max="1" value=".5"
+                  oninput="rotateColorGPU(0.005,0.1,0.1); " ondblclick="updateScale(this, event)" min="0" max="1" value=".5"
                   step=".01">
               </div>
               <div>
                 <label for="rotColorZ">Rot color Z</label>
                 <input type="range" id="rotColorZ" name="rotColorZ" class='input_params radUnit'
-                  oninput="rotateColor(0.1,0.05,0.1); " ondblclick="updateScale(this, event)" min="0" max="1" value=".5"
+                  oninput="rotateColorGPU(0.1,0.005,0.1); " ondblclick="updateScale(this, event)" min="0" max="1" value=".5"
                   step=".01">
               </div>
             </div>
@@ -566,8 +570,13 @@
               <div>
                 <label for="satImg">Saturation img</label>
                 <input type="range" id="satImg" name="satImg" class='input_params'
-                  oninput="updateSaturation(this); updateGlo(this)" ondblclick="updateScale(this, event)" min="0"
-                  max="4" value="2" step=".01">
+                  oninput="saturationGPU(this.value); updateGlo(this)" ondblclick="updateScale(this, event)" min="0"
+                  max="2" value="1" step=".01">
+              </div>
+              <div>
+                <label for="powColorAdd">Pow color add</label>
+                <input type="range" id="powColorAdd" name="powColorAdd" class="input_params" oninput="updateGlo(this)"
+                  ondblclick="updateScale(this, event)" min="0.1" max="20" value="1.8" step=".1">
               </div>
               <div>
                 <label for="colorFunction">Color function</label>
@@ -598,6 +607,12 @@
             <div style='display: none; ' id="interface_rotate_2" class='interface'>
               <div class="titleInterface">
                 <h3>Avatars</h3>
+              </div>
+              <div>
+                <label for="avatars_form">Avatars form</label>
+                <input type="range" id="avatars_form" name="avatars_form" class='input_params'
+                  oninput="updateGlo(this); updateForm(this.value); " min="0" max="8" value="5" step="1"
+                  data-labels="forms">
               </div>
               <div>
                 <label for="dirAngle">Dir angle</label>
@@ -697,12 +712,6 @@
                 <h3>Tools</h3>
               </div>
               <div>
-                <label for="avatars_form">Avatars form</label>
-                <input type="range" id="avatars_form" name="avatars_form" class='input_params'
-                  oninput="updateGlo(this); updateForm(this.value); " min="0" max="8" value="5" step="1"
-                  data-labels="forms">
-              </div>
-              <div>
                 <label for="lim_line">Lim line</label>
                 <input type="range" id="lim_line" name="lim_line" class='input_params' oninput="updateGlo(this)"
                   ondblclick="updateScale(this, event)" min="0" max="100" value="32" step="1">
@@ -779,10 +788,10 @@
                 <input type="range" id="rAleaPosMin" name="rAleaPosMin" class='input_params' oninput="updateGlo(this)"
                   ondblclick="updateScale(this, event)" min="0" max="2" value="0" step=".001">
               </div>
-              <div style='display: none; '>
+              <div>
                 <label for="spiralAv">Spiral pos av</label>
                 <input type="range" id="spiralAv" name="spiralAv" class='input_params' oninput="updateGlo(this)"
-                  ondblclick="updateScale(this, event)" min="1" max="1.1" value="1" step=".001">
+                  ondblclick="updateScale(this, event)" min="1" max="1.1" value="1" step=".0001">
               </div>
 
               <div>
@@ -1057,11 +1066,6 @@
                 <input type="range" id="powAlpha" name="powAlpha" class="input_params" oninput="updateGlo(this)"
                   ondblclick="updateScale(this, event)" min="0.1" max="20" value="1" step=".1">
               </div>
-              <div>
-                <label for="powColorAdd">Pow color add</label>
-                <input type="range" id="powColorAdd" name="powColorAdd" class="input_params" oninput="updateGlo(this)"
-                  ondblclick="updateScale(this, event)" min="0.1" max="20" value="1.8" step=".1">
-              </div>
 
               <!-- --- ex-bloc 3 (aplati) --- -->
               <div>
@@ -1303,7 +1307,7 @@
                 </div>
               </div>
               <div>
-                <div class="ui-button" onclick="invTint(); ">
+                <div class="ui-button" onclick="invTintGPU(); ">
                   <div class="invColorButtonsContainer">
                     <div class="blackSquare"></div>
                     <div class="whiteSquare"></div>
@@ -1319,10 +1323,10 @@
                 </div>
               </div>
               <div>
-                <div class="ui-button" onclick="sharp(); ">✦</div>
+                <div class="ui-button" onclick="sharpGPU(); ">✦</div>
               </div>
               <div>
-                <div class="ui-button" onclick="blurIt(); ">≈</div>
+                <div class="ui-button" onclick="blurGPU(); ">≈</div>
               </div>
               <div>
                 <div class="ui-button" onclick="deleteAllModifiers(); ">✕</div>

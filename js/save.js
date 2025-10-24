@@ -7,15 +7,15 @@ function expt_json(){
 
 	if(objectUrl) { window.URL.revokeObjectURL(objectUrl); }
 
-	var filename = exp_json.value;
-	var exportFormat = 'json';
+	let filename = exp_json.value;
+	let exportFormat = 'json';
   if (filename.toLowerCase().lastIndexOf("." + exportFormat) !== filename.length - exportFormat.length || filename.length < exportFormat.length + 1){
       filename += "." + exportFormat;
   }
 
-	var strMesh = JSON.stringify(glos);
+	let strMesh = JSON.stringify(glos);
 
-	var blob = new Blob ( [ strMesh ], { type : "octet/stream" } );
+	let blob = new Blob ( [ strMesh ], { type : "octet/stream" } );
 	objectUrl = (window.webkitURL || window.URL).createObjectURL(blob);
 
   let linkElement = document.createElement('a');
@@ -30,11 +30,11 @@ function expt_json(){
  * @memberof module:save
  */
 function impt_json(){
-  var file_to_read = getById("import_json").files[0];
-  var fileread = new FileReader();
+  let file_to_read = getById("import_json").files[0];
+  let fileread = new FileReader();
   fileread.onload = function(e) {
-    var content = e.target.result;
-    var contentJsonFiles = JSON.parse(content);
+    let content = e.target.result;
+    let contentJsonFiles = JSON.parse(content);
 
     glos          = [];
     canvasContext = [];
@@ -77,9 +77,9 @@ function impt_json(){
  * @memberof module:save
  */
 function impt_image(event){
-  var fileread = new FileReader();
+  let fileread = new FileReader();
   fileread.onload = function(e) {
-    var img = new Image();
+    let img = new Image();
     img.onload = function(){
       ctx.drawImage(img,0,0);
     };
@@ -142,8 +142,8 @@ function restoreFlash(){
   if(activeGlo.modifiers.some(mod => mod.type == 'magnetor' || mod.type == 'mimagnetor' || mod.double)){ activeGlo.magnetors = true; }
   activeGlo.modifiers.forEach(mod => { mod.modify = makeModifierFunction(mod.type); });
 
-  var dataURL = localStorage.getItem('img');
-  var img     = new Image;
+  let dataURL = localStorage.getItem('img');
+  let img     = new Image;
   img.src     = dataURL;
   img.onload  = function () { ctx.drawImage(img, 0, 0); };
 }

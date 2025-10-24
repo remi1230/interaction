@@ -1,5 +1,9 @@
 (function() {
-  get_ctx = function(varCanvas, wrf = false){ return varCanvas.getContext('2d', { willReadFrequently: wrf }); };
+  get_ctx = function(varCanvas, wrf = false, smooth = false){
+    let ctxTemp = varCanvas.getContext('2d', { willReadFrequently: wrf });
+    ctxTemp.imageSmoothingEnabled = smooth;
+    return ctxTemp;
+  };
   canvasContext = [];
   addCanvas(true);
   allCanvas = [...document.getElementsByClassName('canvas')];
@@ -77,10 +81,10 @@ function addCanvas(start = false, duplicate = false, toImport = false){
 
 activeGlo.center = canvas.getCenter();
 
-var startWidth    = canvas.width;
-var startHeight   = canvas.height;
+let startWidth    = canvas.width;
+let startHeight   = canvas.height;
 
-var ctxStructure  = get_ctx(structure);
+let ctxStructure  = get_ctx(structure);
 
 giveFuncToCanvas(structure, ctxStructure);
 giveFuncToCanvas(brushCanvas, ctxBrush);
@@ -145,18 +149,18 @@ function giveFuncToCanvas(varCanvas, varCtx){
   };
   //------------------ DRAW ELLIPSE ON CANVAS ----------------- //
   varCtx.spiral = function(pos, r, dim){
-    var nb = floor(r/dim - 1);
+    let nb = floor(r/dim - 1);
 
-    var angle = half_pi;
-    var turn  = ceil(two_pi / angle);
+    let angle = half_pi;
+    let turn  = ceil(two_pi / angle);
 
     for(let i = 0; i < nb; i++){
-      var less = i * dim;
+      let less = i * dim;
       this.beginPath();
       this.ellipse(pos.x, pos.y, r - less, r - less, 0, 0, angle, false);
       this.stroke();
       for(let j = 1; j < turn; j++){
-        var add = j*angle;
+        let add = j*angle;
         this.beginPath();
         this.ellipse(pos.x, pos.y, r - dim - less, r - less, 0, add, angle + add, false);
         this.stroke();
@@ -183,7 +187,7 @@ function giveFuncToCanvas(varCanvas, varCtx){
     this.moveTo(point.x, point.y);
 
     let oneMore = false;
-    for(var i = 0; i < nb_edges; i++){
+    for(let i = 0; i < nb_edges; i++){
       if(star && nb_edges % 2 == 0 && nb_edges % 4 != 0 && i == 1 + nb_edges/2){
         oneMore = true;
         point = rotate(point, pos, two_pi/nb_edges);
@@ -215,7 +219,7 @@ function giveFuncToCanvas(varCanvas, varCtx){
     this.strokeStyle = opt.color;
     this.moveTo(point.x, point.y);
 
-    for(var i = 0; i < nb_edges; i++){
+    for(let i = 0; i < nb_edges; i++){
       oneMore = false;
       if(nb_edges % 2 == 0 && nb_edges % 4 != 0 && i == 1 + nb_edges/2){
         oneMore = true;
@@ -280,7 +284,7 @@ function giveFuncToCanvas(varCanvas, varCtx){
     this.strokeStyle = opt.color;
     this.moveTo(point.x, point.y);
 
-    for(var i = 0; i < nb_edges; i++){
+    for(let i = 0; i < nb_edges; i++){
       point = rotate(point, pos, two_pi/(nb_edges*rnd()));
       this.lineTo(point.x, point.y);
     }
@@ -343,7 +347,7 @@ function giveFuncToCanvas(varCanvas, varCtx){
  * @memberof module:canvas
  */
 function getPosInImageData(imgData, x, y, width) {
-  var p = 4 * (x + y * width);
+  let p = 4 * (x + y * width);
   return imgData.slice(p, p + 4);
 }
 
@@ -667,7 +671,7 @@ function view_center(){
 function drawCrossPoints(){
   let lineWidth = 0.03;
   crossPoints.forEach(crossPoint => {
-    var size = activeGlo.size;
+    let size = activeGlo.size;
     if(activeGlo.dimSizeCenter){
       let center = {x: canvas.width/2, y: canvas.height/2};
       let dist_to_center = hypo(center.x-crossPoint.x, center.y-crossPoint.y);
@@ -713,4 +717,4 @@ function lineCrossPoints(){
  * @returns {boolean} false
  * @memberof module:canvas
  */
-function createForm(opt){ keepBreak(function(){ var nb = activeGlo.params.nb; deleteAvatar('all'); activeGlo.params.nb = nb; createAvatar(opt); }); return false; }
+function createForm(opt){ keepBreak(function(){ let nb = activeGlo.params.nb; deleteAvatar('all'); activeGlo.params.nb = nb; createAvatar(opt); }); return false; }

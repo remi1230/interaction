@@ -10,7 +10,7 @@ function getRandomIntInclusive(min, max, zero = false) {
   min = Math.ceil(min);
   max = Math.floor(max);
 
-  var res = Math.floor(Math.random() * (max - min +1)) + min;
+  let res = Math.floor(Math.random() * (max - min +1)) + min;
 
   if(!zero){ return res != 0 ? res : getRandomIntInclusive(min, max); }
 
@@ -50,7 +50,7 @@ function matrix(pt, mat){
  * @memberof module:calcul
  */
 function rotate(point, center, angle, k = 1, spiral = 1) {
-  var xM, yM;
+  let xM, yM;
   xM = (point.x - center.x) / spiral;
   yM = (point.y - center.y) / spiral;
 
@@ -107,9 +107,9 @@ function rotateEllipse(point, center, angle, k = 1, spiral = 1) {
  * @memberof module:calcul
  */
 function rotateByMatrix(pos, roll, pitch, yaw, rad = true) {
-	var pitch_rad = pitch * Math.PI / 180;
-	var roll_rad = roll * Math.PI / 180;
-	var yaw_rad = yaw * Math.PI / 180;
+	let pitch_rad = pitch * Math.PI / 180;
+	let roll_rad = roll * Math.PI / 180;
+	let yaw_rad = yaw * Math.PI / 180;
 
 	if(rad){
 		pitch_rad = pitch;
@@ -117,37 +117,35 @@ function rotateByMatrix(pos, roll, pitch, yaw, rad = true) {
 		yaw_rad = yaw;
 	}
 
-	var cos = Math.cos;
-	var sin = Math.sin;
+	const cos = Math.cos;
+	const sin = Math.sin;
 
-	var cosa = cos(yaw_rad);
-	var sina = sin(yaw_rad);
+	const cosa = cos(yaw_rad);
+	const sina = sin(yaw_rad);
 
-	var cosb = cos(pitch_rad);
-	var sinb = sin(pitch_rad);
+	const cosb = cos(pitch_rad);
+	const sinb = sin(pitch_rad);
 
-	var cosc = cos(roll_rad);
-	var sinc = sin(roll_rad);
+	const cosc = cos(roll_rad);
+	const sinc = sin(roll_rad);
 
-	var Axx = cosa*cosb;
-	var Axy = cosa*sinb*sinc - sina*cosc;
-	var Axz = cosa*sinb*cosc + sina*sinc;
+	const Axx = cosa*cosb;
+	const Axy = cosa*sinb*sinc - sina*cosc;
+	const Axz = cosa*sinb*cosc + sina*sinc;
 
-	var Ayx = sina*cosb;
-	var Ayy = sina*sinb*sinc + cosa*cosc;
-	var Ayz = sina*sinb*cosc - cosa*sinc;
+	const Ayx = sina*cosb;
+	const Ayy = sina*sinb*sinc + cosa*cosc;
+	const Ayz = sina*sinb*cosc - cosa*sinc;
 
-	var Azx = -sinb;
-	var Azy = cosb*sinc;
-	var Azz = cosb*cosc;
+	const Azx = -sinb;
+	const Azy = cosb*sinc;
+	const Azz = cosb*cosc;
 
-	var cx = 0; var cy = 0; var cz = 0;
+	const px = pos.x;
+	const py = pos.y;
+	const pz = pos.z;
 
-	var px = pos.x;
-	var py = pos.y;
-	var pz = pos.z;
-
-	var pos_to_return = {};
+	let pos_to_return = {};
 
 	pos_to_return.x = Axx*px + Axy*py + Axz*pz;
 	pos_to_return.y = Ayx*px + Ayy*py + Ayz*pz;
@@ -459,7 +457,7 @@ function star(opt){
   }
 
   oneMore = false; let angle;
-  for(var i = 0; i < nb_edges; i++){
+  for(let i = 0; i < nb_edges; i++){
     if(nb_edges % 2 == 0 && nb_edges % 4 != 0 && i == 1 + nb_edges/2){
       oneMore = true;
       angle   = 0.5 * nbRots * two_pi/nb_edges;

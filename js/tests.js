@@ -197,3 +197,4 @@ function navs() { return avatars.length; }
  * @memberof module:calcul
  */
 function wclass(obj){ return obj.constructor.name; }
+

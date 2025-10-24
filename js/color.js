@@ -62,7 +62,7 @@ function hexToHSL(hex) {
     if(max == min){
         h = s = 0;
     } else {
-        var d = max - min;
+        let d = max - min;
         s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
         switch(max) {
             case r: h = (g - b) / d + (g < b ? 6 : 0); break;
@@ -242,6 +242,40 @@ function objRgba_to_strRgba(arrCol){
  */
 function updateColorToBack(bg){
   let sumColor = 0;
-  for(var col in bg){ sumColor += parseInt(bg[col]); }
+  for(let col in bg){ sumColor += parseInt(bg[col]); }
   return sumColor < 1.5*255 ? {r : 255, g: 255, b: 255} : {r : 0, g: 0, b: 0};
 }
+
+/**
+ * @description
+ * Switch en 3 modes de coloriage pour tous les avatars :
+ * black, white ou le choix de l'utilisateur avec un color-picker
+ * @param {string} color Le type de coloriage : black, white ou user-choice
+ * @memberof Color
+ */
+function switchOneColor(color){
+  switch(color){
+    case 'black' :
+      activeGlo.color_black = !activeGlo.color_black;
+      if (activeGlo.color_black) {
+        if (activeGlo.color_white) { activeGlo.color_white = false; }
+        if (activeGlo.oneColor.state) { activeGlo.oneColor.state = false; }
+      }
+    break;
+    case 'white' :
+      activeGlo.color_white = !activeGlo.color_white;
+      if (activeGlo.color_white) {
+        if (activeGlo.color_black) { activeGlo.color_black = false; }
+        if (activeGlo.oneColor.state) { activeGlo.oneColor.state = false; }
+      }
+    break;
+    case 'user-choice' :
+      activeGlo.oneColor.state = !activeGlo.oneColor.state;
+      if (activeGlo.oneColor.state) {
+        if (activeGlo.color_white) { activeGlo.color_white = false; }
+        if (activeGlo.color_black) { activeGlo.color_black = false; }
+      }
+    break;
+  } 
+}
+

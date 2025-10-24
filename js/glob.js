@@ -32,7 +32,7 @@ class Glob {
             lightByCenter: 0,
             alternTintSpeed: 100,
             alternSatSpeed: 100,
-            satImg: 2,
+            satImg: 1,
             var_center_col: 1,
             varColByNum: 1,
             var_tint: 2,
@@ -287,8 +287,8 @@ class Glob {
         this.forms = ['circle', 'square', 'line', 'bezier', 'poly', 'ellipse', 'alea_form', 'cloud', 'cross', 'brush'];
         this.colorCumulType = ['average', 'average_mul', 'average_div', 'average_mul_fact', 'average_div_fact', 'test'];
         this.pos_modifiers = 'rotator';
-        this.modifierTypes = ['none', 'rotator', 'attractor', 'polygonator', 'spiralor', 'deviator', 'accelerator', 'alternator', 'magnetor', 'formulator', 'director', 'pathor'];
-        this.selModsByType = ['none', 'rotator', 'attractor', 'polygonator', 'spiralor', 'deviator', 'accelerator', 'alternator', 'magnetor', 'formulator', 'director', 'pathor'];
+        this.modifierTypes = ['none', 'rotator', 'attractor-gpu', 'attractor', 'polygonator', 'spiralor', 'deviator', 'accelerator', 'alternator', 'magnetor', 'formulator', 'director', 'pathor'];
+        this.selModsByType = ['none', 'rotator', 'attractor-gpu', 'attractor', 'polygonator', 'spiralor', 'deviator', 'accelerator', 'alternator', 'magnetor', 'formulator', 'director', 'pathor'];
         this.formModTypes = ['one', 'circle', 'square', 'rectangle', 'polygone'];
         this.ctxCompositions = ["source-over", "destination-over", "lighter", "xor"];
         this.selectCanvas = [];
@@ -313,7 +313,7 @@ class Glob {
         this.moveOnAlea = true;
         this.rotateBrush = true;
         this.strokeAndFill = true;
-        this.oneColor = { state: false, color: { h: 180, s: 100, l: 27 } };
+        this.oneColor = { state: false, color: { h: 180, s: 100, l: 27 }, colorWB: {white: false, black: false} };
         this.trans = {};
         this.lineCap = ["butt", "round", "square"];
         this.avsOneColor = { h: 180, s: 50, l: 50 };
@@ -372,8 +372,14 @@ let atan2 = Math.atan2;
 let floor = Math.floor;
 let ceil = Math.ceil;
 
-var hypo = function (a, b) { return pow(pow(a, 2) + pow(b, 2), 0.5); };
-var h = hypo;
+let hypo = function (a, b) { return pow(pow(a, 2) + pow(b, 2), 0.5); };
+let h = hypo;
+
+// Canvas caché pour WebGL
+const gpuCanvas = document.createElement('canvas');
+const processor = new GPUImageProcessor(gpuCanvas);
+
+const gpuCompute = new GPUModifierCompute();
 
 const NB_FPS = 60;
 
@@ -383,37 +389,37 @@ const half_pi = PI / 2;
 const quart_pi = PI / 4;
 const rad = PI / 180;
 
-var requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame ||
+let requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame ||
     window.webkitRequestAnimationFrame || window.msRequestAnimationFrame;
 
-var cancelAnimationFrame = window.cancelAnimationFrame || window.mozCancelAnimationFrame;
+let cancelAnimationFrame = window.cancelAnimationFrame || window.mozCancelAnimationFrame;
 
-var avatars = [];
-var crossPoints = [];
-var tuchs = [];
-var HTags = [];
+let avatars = [];
+let crossPoints = [];
+let tuchs = [];
+let HTags = [];
 
 avatars.apply = function (func) { this.forEach(avatar => { avatar[func](); }); };
 
 let fCanvas;
 let mouseFcanvas;
 
-var num_avatar = 1;
-var num_modifier = 1;
+let num_avatar = 1;
+let num_modifier = 1;
 
-var canvas = getById('arene');
-var structure = getById('structure');
-var ui = getById('ui');
-var ctrl_canvas_container = getById('ctrl_canvas_container');
-var formule_container = getById('formule_container');
-var formule_x = getById('formule_x');
-var formule_y = getById('formule_y');
-var export_json = getById('export_json_container');
-var import_json = getById('import_json_container');
-var import_image = getById('import_image_container');
-var interfaces = [...document.getElementsByClassName('interface')];
-var helpDialog = getById('helpDialog');
-var helpDialogGrid = getById('helpDialogGrid');
+let canvas = getById('arene');
+let structure = getById('structure');
+let ui = getById('ui');
+let ctrl_canvas_container = getById('ctrl_canvas_container');
+let formule_container = getById('formule_container');
+let formule_x = getById('formule_x');
+let formule_y = getById('formule_y');
+let export_json = getById('export_json_container');
+let import_json = getById('import_json_container');
+let import_image = getById('import_image_container');
+let interfaces = [...document.getElementsByClassName('interface')];
+let helpDialog = getById('helpDialog');
+let helpDialogGrid = getById('helpDialogGrid');
 let containerInt = getById('othersInterfaceContainer');
 let toggleInt = getById('showHideInterfaceTxt');
 let brushDialog = getById('brushDialog');
@@ -453,11 +459,11 @@ let imgData;
 formule_x.value = 0;
 formule_y.value = 0;
 
-var stopWindowEvents = [...document.getElementsByClassName('stopWindowEvents')];
-var input_params = [...document.getElementsByClassName('input_params')];
+let stopWindowEvents = [...document.getElementsByClassName('stopWindowEvents')];
+let input_params = [...document.getElementsByClassName('input_params')];
 
-var objectUrl;
+let objectUrl;
 
-var dpi = window.devicePixelRatio;
+let dpi = window.devicePixelRatio;
 
 const SIXTEEN_ON_NINE = 1.7777777777777777;

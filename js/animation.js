@@ -104,7 +104,10 @@ function animation(){
         if(activeGlo.modifiers.length > 0){
           let modifiersSz = activeGlo.modifiers.length;
           avatar.distMinModifiers = 9999;
-          if(!activeGlo.asyncModify){ for(let i = 0; i < modifiersSz; i++){ activeGlo.modifiers[i].modify(avatar); } }
+          if(activeGlo.modifiers[0].type === 'attractor-gpu'){
+            //RIEN À FAIRE ICI, LE CALCUL A DÉJÀ ÉTÉ FAIT EN GPU
+          }
+          else if(!activeGlo.asyncModify){ for(let i = 0; i < modifiersSz; i++){ activeGlo.modifiers[i].modify(avatar); } }
           else{
             if(!activeGlo.asyncNumModifier){ activeGlo.asyncNumModifier = 0; }
             activeGlo.modifiers[activeGlo.asyncNumModifier].modify(avatar);
@@ -129,6 +132,11 @@ function animation(){
 
         if(!pause){ avatar.it++; }
       }
+    }
+
+    if (activeGlo.modifiers.length > 0 && activeGlo.modifiers[0].type === 'attractor-gpu') {
+      // UN SEUL appel GPU pour TOUS les avatars
+      gpuCompute.computeForcesGPU(avatars, activeGlo.modifiers, activeGlo.params);
     }
 
     activeGlo.trans.state = false;
